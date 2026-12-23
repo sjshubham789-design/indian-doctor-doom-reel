@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Doctor Doom Parents — School Books Reel</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .reel-canvas {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 390px;
+      display: block;
+    }
+    .prompt-card pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">
+          <span>9:16 Animated Reel</span>
+          <span>·</span>
+          <span>22s · 5 Scenes</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1 text-[var(--foreground)]">
+          When Your Parents Are Indian Doctor Doom
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          Interactive motion-comic preview with sound FX, Hinglish/English subtitles &amp; ready-to-use video prompts.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button id="langHinglish" class="px-3 py-1.5 rounded-md font-medium transition cursor-pointer">Hinglish</button>
+          <button id="langEnglish" class="px-3 py-1.5 rounded-md font-medium transition cursor-pointer">English</button>
+        </div>
+        <button id="soundToggle" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          SFX: On
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: 9:16 Reel Stage -->
+      <div class="lg:col-span-5 flex flex-col items-center gap-3">
+        <div class="w-full max-w-[390px] rounded-2xl overflow-hidden border border-[var(--border)] bg-black shadow-xl relative">
+          <canvas id="reelCanvas" width="720" height="1280" class="reel-canvas"></canvas>
+          <!-- Click overlay for play/pause -->
+          <button id="canvasOverlayBtn" aria-label="Play or pause reel" class="absolute inset-0 w-full h-full bg-transparent cursor-pointer focus:outline-none"></button>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="w-full max-w-[390px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+          <!-- Timeline Scrubber -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+              <span id="timeLabel">0.0s / 22.0s</span>
+              <span id="sceneBadge" class="font-sans font-medium text-[var(--foreground)]">Scene 1: The Request</span>
+            </div>
+            <input id="scrubber" type="range" min="0" max="22" step="0.05" value="0" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <div class="grid grid-cols-5 gap-1">
+              <button data-jump="0" class="scene-pill px-1.5 py-1 rounded text-xs font-medium border border-[var(--border)] hover:opacity-90 cursor-pointer truncate">1. Boy</button>
+              <button data-jump="4" class="scene-pill px-1.5 py-1 rounded text-xs font-medium border border-[var(--border)] hover:opacity-90 cursor-pointer truncate">2. Reveal</button>
+              <button data-jump="9" class="scene-pill px-1.5 py-1 rounded text-xs font-medium border border-[var(--border)] hover:opacity-90 cursor-pointer truncate">3. Plea</button>
+              <button data-jump="13.5" class="scene-pill px-1.5 py-1 rounded text-xs font-medium border border-[var(--border)] hover:opacity-90 cursor-pointer truncate">4. Decree</button>
+              <button data-jump="18" class="scene-pill px-1.5 py-1 rounded text-xs font-medium border border-[var(--border)] hover:opacity-90 cursor-pointer truncate">5. End</button>
+            </div>
+          </div>
+
+          <!-- Buttons Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+            <div class="flex items-center gap-2">
+              <button id="playPauseBtn" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+                Play
+              </button>
+              <button id="replayBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition cursor-pointer">
+                Replay
+              </button>
+            </div>
+            <button id="exportBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition cursor-pointer">
+              Export WebM
+            </button>
+          </div>
+          <p id="exportStatus" class="hidden text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+      </div>
+
+      <!-- Right: Script & AI Video Prompts -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <!-- Tabs -->
+        <div class="flex items-center gap-2 border-b border-[var(--border)] pb-2 overflow-x-auto whitespace-nowrap">
+          <button id="tabScript" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Reel Script</button>
+          <button id="tabPrompts" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">AI Video Prompts</button>
+          <button id="tabAudio" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Audio &amp; Edit Notes</button>
+        </div>
+
+        <!-- Panel: Script -->
+        <div id="panelScript" class="space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">0:00 – 0:04 · Scene 1: Setup</span>
+              <button data-jump="0" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Preview</button>
+            </div>
+            <p class="text-sm font-medium">Boy enters a warm middle-class Indian living room holding a crumpled book list with nervous puppy eyes.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong>SFX:</strong> Ceiling fan hum + awkward cricket chirp.</p>
+            <p class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+              <strong>Boy:</strong> “Mummy... Papa... ek chhota sa kaam tha...” <em>(Mom... Dad... I needed one small thing...)</em>
+            </p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">0:04 – 0:09 · Scene 2: The Reveal</span>
+              <button data-jump="4" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Preview</button>
+            </div>
+            <p class="text-sm font-medium">Lightning crash! Both parents sit regally on the floral wooden sofa in emerald green zari-trimmed hooded cloaks &amp; silver metal masks. Dad wears reading glasses over his mask holding masala chai. Mom wears a tiny red bindi &amp; gold bangles over her armored wrists holding a belan like a scepter.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong>SFX:</strong> Heavy bass boom + dramatic thunder crackle + steel teacup clink.</p>
+            <p class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+              <strong>Doom Dad:</strong> “Bolo Beta... kis ne Doom ka waqt liya?” <em>(Speak, son... who summons Doom?)</em>
+            </p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">0:09 – 0:13.5 · Scene 3: The Plea</span>
+              <button data-jump="9" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Preview</button>
+            </div>
+            <p class="text-sm font-medium">Close-up on the boy trembling, pointing at the list: RD Sharma, HC Verma, NCERT, 12 Notebooks — ₹2,500.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong>SFX:</strong> Rising suspense violin sting + nervous gulp.</p>
+            <p class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+              <strong>Boy:</strong> “Sir ne nayi books mangi hain... bas ₹2,500...” <em>(Sir asked for new books... just ₹2,500...)</em>
+            </p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">0:13.5 – 0:18 · Scene 4: Doom's Decree</span>
+              <button data-jump="13.5" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Preview</button>
+            </div>
+            <p class="text-sm font-medium">Emerald cosmic energy erupts behind the sofa. Dad raises his steel teacup, Mom points the glowing belan toward the sky.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong>SFX:</strong> Electric power-up + echoing reverb boom.</p>
+            <p class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 space-y-1">
+              <span class="block"><strong>Doom Dad:</strong> “DOOM MRP nahi deta! Sharma ji ke bete se purani le aa!”</span>
+              <span class="block"><strong>Doom Mom:</strong> “Aur brown cover nahi — purane akhbaar se cover lagana!”</span>
+            </p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">0:18 – 0:22 · Scene 5: Punchline</span>
+              <button data-jump="18" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Preview</button>
+            </div>
+            <p class="text-sm font-medium">Boy stares deadpan holding a rope-tied stack of 3rd-hand newspaper-wrapped books with a single ₹200 note stuck on top. Stamp slams down.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong>SFX:</strong> Rubber stamp thud + comedic sad trombone pop.</p>
+            <p class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+              <strong>Caption:</strong> “Tag someone whose parents are basically Indian Doctor Doom”
+            </p>
+          </div>
+        </div>
+
+        <!-- Panel: AI Video Prompts -->
+        <div id="panelPrompts" class="hidden space-y-3">
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Paste these into <strong>Veo, Kling, Sora, Seedance</strong>, or <strong>Anil-matcha/Open-Generative-AI</strong> (9:16 vertical, 4–5s per clip) to generate photorealistic video clips matching this reel.
+          </p>
+          <div id="promptsContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Panel: Audio & Edit Notes -->
+        <div id="panelAudio" class="hidden space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 text-xs sm:text-sm">
+            <h3 class="font-bold text-sm">Recommended Instagram Reel / YouTube Shorts Polish</h3>
+            <ul class="list-disc pl-5 space-y-2 text-[var(--muted-foreground)]">
+              <li><strong class="text-[var(--foreground)]">Aspect &amp; FPS:</strong> 1080×1920 (9:16), 30 fps. Keep subtitles inside the center-lower safe zone (above UI caption bar).</li>
+              <li><strong class="text-[var(--foreground)]">Voiceover pitch trick:</strong> Record the dad line normally, then lower pitch by -4 semitones with subtle hall reverb for the iconic metal-mask boom.</li>
+              <li><strong class="text-[var(--foreground)]">Caption style:</strong> Bold yellow/white pop-in words with thick black outline; flash emerald green on every line containing “DOOM” or “₹2,500”.</li>
+              <li><strong class="text-[var(--foreground)]">Suggested music bed:</strong> Start with quiet domestic sitcom plucking (0–4s), smash-cut into dramatic orchestral brass + tabla hit at 0:04, cut music dead for 0.4s before the ₹200 punchline stamp.</li>
+              <li><strong class="text-[var(--foreground)]">Hashtags:</strong> <code>#IndianParents #DoctorDoom #DesiComedy #SchoolLife #IndianReel</code></li>
+            </ul>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+            <h3 class="font-bold text-sm">Caption Copy (Ready to Post)</h3>
+            <p class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 leading-relaxed">
+              POV: You asked for ₹2,500 worth of new school books, but your parents rule Latveria-Nagpur<br /><br />
+              Doom does NOT pay MRP. Ask Sharma ji's son.<br />
+              #IndianParents #DesiMemes #SchoolBooks #DoctorDoom #ReelsIndia
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const DURATION = 22.0;
+      const canvas = document.getElementById('reelCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // State
+      let currentTime = 0;
+      let isPlaying = true;
+      let lastFrameTs = null;
+      let lang = 'hinglish';
+      let sfxEnabled = true;
+      let lastTriggeredScene = -1;
+      let audioCtx = null;
+      let isRecording = false;
+
+      const SCENES = [
+        { id: 0, start: 0, end: 4, label: 'Scene 1: The Request' },
+        { id: 1, start: 4, end: 9, label: 'Scene 2: Doom Reveal' },
+        { id: 2, start: 9, end: 13.5, label: 'Scene 3: ₹2,500 Plea' },
+        { id: 3, start: 13.5, end: 18, label: "Scene 4: Doom's Decree" },
+        { id: 4, start: 18, end: 22, label: 'Scene 5: Punchline' },
+      ];
+
+      const SUBTITLES = {
+        hinglish: [
+          { start: 0.4, end: 3.8, speaker: 'BOY', color: '#fde047', text: 'Mummy... Papa... ek chhota sa kaam tha...' },
+          { start: 4.3, end: 8.8, speaker: 'DOOM DAD', color: '#4ade80', text: 'Bolo Beta... kisne DOOM ka waqt liya?' },
+          { start: 9.2, end: 13.3, speaker: 'BOY', color: '#fde047', text: 'Sir ne nayi books mangi hain... bas ₹2,500...' },
+          { start: 13.7, end: 16.0, speaker: 'DOOM DAD', color: '#4ade80', text: 'DOOM MRP nahi deta! Sharma ji ke bete se le aa!' },
+          { start: 16.0, end: 17.9, speaker: 'DOOM MOM', color: '#86efac', text: 'Aur cover purane akhbaar ka hi lagega!' },
+          { start: 18.2, end: 21.8, speaker: 'VERDICT', color: '#fbbf24', text: '3rd-hand books + ₹200. End of discussion.' },
+        ],
+        english: [
+          { start: 0.4, end: 3.8, speaker: 'BOY', color: '#fde047', text: 'Mom... Dad... I needed one tiny thing...' },
+          { start: 4.3, end: 8.8, speaker: 'DOOM DAD', color: '#4ade80', text: 'Speak, son... who dares summon DOOM?' },
+          { start: 9.2, end: 13.3, speaker: 'BOY', color: '#fde047', text: 'Teacher asked for new books... just ₹2,500...' },
+          { start: 13.7, end: 16.0, speaker: 'DOOM DAD', color: '#4ade80', text: "DOOM pays no MRP! Get Sharma's son's old books!" },
+          { start: 16.0, end: 17.9, speaker: 'DOOM MOM', color: '#86efac', text: 'And wrap them in old newspaper, not brown paper!' },
+          { start: 18.2, end: 21.8, speaker: 'VERDICT', color: '#fbbf24', text: '3rd-hand books + ₹200. Case closed.' },
+        ],
+      };
+
+      const PROMPTS = [
+        {
+          title: 'Clip 1 · School Boy Enters (0:00–0:04)',
+          text: 'Vertical 9:16 photorealistic Bollywood comedy shot. A 13-year-old Indian school boy in a crisp white school shirt, navy blue striped tie, ID lanyard, and backpack stands nervously in a warm middle-class Indian living room (cream walls, spinning ceiling fan, marigold garland, brass decor). He clutches a crumpled paper book list with both hands, looking up with big hopeful puppy eyes. Slow dramatic push-in camera, warm tungsten lighting, expressive comedy acting, no text overlays.',
+        },
+        {
+          title: 'Clip 2 · Indian Doctor Doom Parents Reveal (0:04–0:09)',
+          text: 'Vertical 9:16 cinematic superhero parody shot in a cozy middle-class Indian living room with a carved wooden sofa and floral covers. Sitting regally side by side are an Indian father and mother styled as armored green-cloaked metal-masked supervillain parody parents: both wear polished silver steel masks and deep emerald green hooded cloaks richly bordered with gold Indian zari embroidery. Dad wears thin reading glasses perched awkwardly on his metal mask and holds a steel cup of steaming masala chai in his armored gauntlet. Mom drapes her green cloak like a saree pallu, has a tiny red bindi dot on her silver mask forehead, gold bangles over her armored wrists, and holds a wooden belan rolling pin like a royal scepter. Brief green lightning backlighting, deadpan royal comedy expressions, slow whip-zoom in.',
+        },
+        {
+          title: 'Clip 3 · Nervous Plea Close-Up (0:09–0:13.5)',
+          text: 'Vertical 9:16 tight close-up of the nervous Indian school boy sweating slightly, holding up a handwritten school book list reading "RD Sharma, HC Verma, NCERT - Rs 2500". Slight handheld tremor, warm room lighting with ominous faint green light reflecting onto his face from offscreen, comedic anime-like desperation in real life.',
+        },
+        {
+          title: 'Clip 4 · Doom Decree Power-Up (0:13.5–0:18)',
+          text: 'Vertical 9:16 dramatic low-angle shot of the emerald-cloaked silver-masked Indian parents rising from the floral sofa as harmless comedic emerald green cosmic lightning crackles behind them and off the mother’s wooden rolling pin (belan). Father points grandly toward the ceiling while still gripping his tiny steel chai cup. Cinematic wind blowing their zari-bordered cloaks inside the living room, hilarious juxtaposition of cosmic menace and domestic Indian home.',
+        },
+        {
+          title: 'Clip 5 · Newspaper-Wrapped Books Punchline (0:18–0:22)',
+          text: 'Vertical 9:16 comedic reaction shot of the Indian school boy staring deadpan straight into the camera, hugging a heavy uneven stack of old school books wrapped in Hindi newspaper and tied with rustic brown sutli twine, with a single crisp Rs 200 note tucked under the string. Ceiling fan slowly spins overhead, soft warm lighting, slight zoom-out punchline timing.',
+        },
+      ];
+
+      // Build Prompt Cards
+      const promptsContainer = document.getElementById('promptsContainer');
+      PROMPTS.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'prompt-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">${p.title}</h4>
+            <button data-copy-idx="${idx}" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs font-medium hover:opacity-80 cursor-pointer shrink-0">Copy</button>
+          </div>
+          <pre class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 font-sans leading-relaxed">${p.text}</pre>
+        `;
+        promptsContainer.appendChild(card);
+      });
+      promptsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-copy-idx]');
+        if (!btn) return;
+        const p = PROMPTS[Number(btn.dataset.copyIdx)];
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(p.text).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => (btn.textContent = 'Copy'), 1400);
+          }).catch(() => {});
+        }
+      });
+
+      // Synthesized Web Audio SFX
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playSceneSfx(sceneIdx) {
+        if (!sfxEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        const tone = (freq1, freq2, dur, type, vol, delay = 0) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq1, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq2), now + delay + dur);
+          gain.gain.setValueAtTime(0.0001, now + delay);
+          gain.gain.linearRampToValueAtTime(vol, now + delay + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.04);
+        };
+
+        const noiseBurst = (dur, vol, delay = 0, freq = 900) => {
+          const bufLen = Math.floor(audioCtx.sampleRate * dur);
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(freq, now + delay);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(vol, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(now + delay);
+        };
+
+        if (sceneIdx === 0) {
+          // Sitcom plucky intro
+          tone(330, 340, 0.16, 'triangle', 0.08, 0.05);
+          tone(440, 440, 0.2, 'triangle', 0.08, 0.22);
+        } else if (sceneIdx === 1) {
+          // Dramatic Doom bass + thunder crackle
+          tone(110, 38, 0.9, 'sawtooth', 0.14, 0);
+          noiseBurst(0.55, 0.14, 0.02, 650);
+          tone(220, 146, 0.65, 'square', 0.04, 0.12);
+        } else if (sceneIdx === 2) {
+          // Nervous rising suspense
+          tone(260, 420, 0.6, 'triangle', 0.07, 0);
+          tone(600, 380, 0.14, 'sine', 0.06, 0.55);
+        } else if (sceneIdx === 3) {
+          // Cosmic green power-up + thunder
+          tone(90, 260, 0.55, 'sawtooth', 0.09, 0);
+          noiseBurst(0.7, 0.16, 0.05, 1100);
+          tone(130, 46, 0.85, 'sawtooth', 0.12, 0.35);
+        } else if (sceneIdx === 4) {
+          // Stamp thud + playful sad trombone
+          tone(140, 42, 0.18, 'triangle', 0.16, 0.05);
+          tone(293, 277, 0.25, 'sawtooth', 0.05, 0.38);
+          tone(277, 261, 0.25, 'sawtooth', 0.05, 0.64);
+          tone(261, 215, 0.55, 'sawtooth', 0.05, 0.90);
+        }
+      }
+
+      // Drawing Helpers
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawHalftoneOverlay(alpha = 0.06, color = '#000') {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        for (let y = 16; y < H; y += 28) {
+          for (let x = 16; x < W; x += 28) {
+            ctx.beginPath();
+            ctx.arc(x + ((y / 28) % 2) * 14, y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawLivingRoomBg(t, doomGlow = 0) {
+        // Warm Indian living room wall gradient
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        if (doomGlow > 0.4) {
+          bg.addColorStop(0, '#0f2f21');
+          bg.addColorStop(0.52, '#2d3b27');
+          bg.addColorStop(1, '#1f1610');
+        } else {
+          bg.addColorStop(0, '#f3d7a4');
+          bg.addColorStop(0.56, '#e2b576');
+          bg.addColorStop(0.57, '#8f5830');
+          bg.addColorStop(1, '#4a2b16');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Cosmic emerald radial aura when Doom mode active
+        if (doomGlow > 0) {
+          const rad = ctx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.42, 540);
+          rad.addColorStop(0, `rgba(34, 197, 94, ${0.55 * doomGlow})`);
+          rad.addColorStop(0.55, `rgba(16, 185, 129, ${0.22 * doomGlow})`);
+          rad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rad;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Curtain on left & right edges
+        ctx.fillStyle = doomGlow > 0.4 ? '#1e3a2b' : '#b45309';
+        ctx.fillRect(0, 0, 56, H * 0.65);
+        ctx.fillRect(W - 56, 0, 56, H * 0.65);
+        ctx.strokeStyle = doomGlow > 0.4 ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 4;
+        for (let i = 16; i < 56; i += 20) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H * 0.65); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(W - i, 0); ctx.lineTo(W - i, H * 0.65); ctx.stroke();
+        }
+
+        // Marigold toran garland across the top
+        ctx.save();
+        for (let x = 36; x <= W - 36; x += 48) {
+          const sway = Math.sin(t * 1.8 + x * 0.03) * 3;
+          ctx.fillStyle = (Math.floor(x / 48) % 2 === 0) ? '#f97316' : '#facc15';
+          ctx.beginPath();
+          ctx.arc(x, 82 + sway + Math.sin(x / W * Math.PI) * 28, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Green mango leaf
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.ellipse(x + 22, 68 + Math.sin((x + 22) / W * Math.PI) * 26, 7, 15, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Spinning ceiling fan
+        ctx.save();
+        ctx.translate(W / 2, 165);
+        ctx.fillStyle = '#3f2e21';
+        ctx.fillRect(-5, -165, 10, 165);
+        const angle = t * (doomGlow > 0.4 ? 10 : 5.5);
+        for (let i = 0; i < 3; i++) {
+          const a = angle + (i * Math.PI * 2) / 3;
+          const bw = Math.cos(a) * 145;
+          ctx.fillStyle = doomGlow > 0.4 ? '#1f2937' : '#d6c7b2';
+          ctx.strokeStyle = '#291c12';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(bw * 0.55, 0, Math.max(18, Math.abs(bw * 0.48)), 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1f1610';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        // Wall framed family portrait (hilariously wearing green hoods)
+        ctx.save();
+        roundRect(110, 260, 130, 160, 6);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fill();
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = '#5c3317';
+        ctx.stroke();
+        ctx.fillStyle = '#166534';
+        ctx.beginPath(); ctx.arc(175, 345, 34, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.ellipse(175, 340, 18, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(142, 368, 66, 40);
+        ctx.restore();
+
+        // Floor tiles line
+        ctx.fillStyle = doomGlow > 0.4 ? '#1b241c' : '#a16236';
+        ctx.fillRect(0, 740, W, H - 740);
+        ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+        ctx.lineWidth = 2;
+        for (let y = 780; y < H; y += 75) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        for (let x = -100; x < W + 200; x += 120) {
+          ctx.beginPath(); ctx.moveTo(x, 740); ctx.lineTo(x + (x - W / 2) * 0.7, H); ctx.stroke();
+        }
+      }
+
+      function drawSofa(doomGlow = 0) {
+        ctx.save();
+        // Carved wooden backrest
+        roundRect(56, 515, 608, 260, 26);
+        ctx.fillStyle = '#5c2d12';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#1c1008';
+        ctx.stroke();
+
+        // Cream floral cushion backing
+        roundRect(80, 540, 560, 195, 18);
+        ctx.fillStyle = doomGlow > 0.4 ? '#1e3528' : '#fef3c7';
+        ctx.fill();
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Decorative floral motifs
+        ctx.fillStyle = doomGlow > 0.4 ? 'rgba(52,211,153,0.28)' : 'rgba(217,119,6,0.28)';
+        for (let x = 130; x < 620; x += 80) {
+          for (let y = 585; y < 710; y += 65) {
+            ctx.beginPath();
+            ctx.arc(x, y, 14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Seat base
+        roundRect(44, 710, 632, 130, 20);
+        ctx.fillStyle = doomGlow > 0.4 ? '#14532d' : '#92400e';
+        ctx.fill();
+        ctx.strokeStyle = '#1c1008';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // Wooden armrests
+        roundRect(30, 625, 58, 200, 14);
+        ctx.fillStyle = '#713f12'; ctx.fill(); ctx.stroke();
+        roundRect(632, 625, 58, 200, 14);
+        ctx.fillStyle = '#713f12'; ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawLightningBolt(x1, y1, x2, y2, seed, color = '#4ade80') {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.shadowColor = '#22c55e';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        const steps = 7;
+        for (let i = 1; i < steps; i++) {
+          const f = i / steps;
+          const jitter = Math.sin(seed * 17.3 + i * 9.1) * 42;
+          ctx.lineTo(x1 + (x2 - x1) * f + jitter, y1 + (y2 - y1) * f);
+        }
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#dcfce7';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDoomParent({ x, y, scale = 1, isMom = false, t = 0, raiseArm = false, speaking = false }) {
+        ctx.save();
+        ctx.translate(x, y + Math.sin(t * 2.6 + (isMom ? 1 : 0)) * 4);
+        ctx.scale(scale, scale);
+
+        // Emerald zari-bordered hooded cloak body
+        ctx.beginPath();
+        ctx.moveTo(-110, 220);
+        ctx.quadraticCurveTo(-132, 40, -76, -80);
+        ctx.quadraticCurveTo(0, -145, 76, -80);
+        ctx.quadraticCurveTo(132, 40, 110, 220);
+        ctx.closePath();
+        const cloakGrad = ctx.createLinearGradient(-100, -100, 100, 200);
+        cloakGrad.addColorStop(0, '#065f46');
+        cloakGrad.addColorStop(0.5, '#047857');
+        cloakGrad.addColorStop(1, '#064e3b');
+        ctx.fillStyle = cloakGrad;
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#052e16';
+        ctx.stroke();
+
+        // Gold Indian zari border
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-88, 210);
+        ctx.quadraticCurveTo(-82, 30, -56, -65);
+        ctx.quadraticCurveTo(0, -116, 56, -65);
+        ctx.quadraticCurveTo(82, 30, 88, 210);
+        ctx.stroke();
+
+        // Armored chestplate + Indian gold clasps
+        roundRect(-62, 55, 124, 150, 22);
+        const steelGrad = ctx.createLinearGradient(-60, 50, 60, 200);
+        steelGrad.addColorStop(0, '#94a3b8');
+        steelGrad.addColorStop(0.5, '#e2e8f0');
+        steelGrad.addColorStop(1, '#64748b');
+        ctx.fillStyle = steelGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Clasp medallions + chain
+        ctx.fillStyle = '#eab308';
+        ctx.strokeStyle = '#713f12';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(-40, 74, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(40, 74, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-26, 78); ctx.quadraticCurveTo(0, 108, 26, 78); ctx.stroke();
+
+        // If Mom: diagonal emerald saree pallu sash with gold border
+        if (isMom) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(-66, 75);
+          ctx.lineTo(52, 205);
+          ctx.lineTo(86, 185);
+          ctx.lineTo(-32, 55);
+          ctx.closePath();
+          ctx.fillStyle = '#059669';
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Deep hood shadow
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 66, 78, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#022c22';
+        ctx.fill();
+
+        // Silver metal mask
+        ctx.beginPath();
+        ctx.moveTo(-48, -58);
+        ctx.quadraticCurveTo(0, -82, 48, -58);
+        ctx.lineTo(44, 16);
+        ctx.quadraticCurveTo(0, 56, -44, 16);
+        ctx.closePath();
+        const maskGrad = ctx.createLinearGradient(-48, -60, 48, 40);
+        maskGrad.addColorStop(0, '#64748b');
+        maskGrad.addColorStop(0.35, '#f1f5f9');
+        maskGrad.addColorStop(0.7, '#cbd5e1');
+        maskGrad.addColorStop(1, '#475569');
+        ctx.fillStyle = maskGrad;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1e293b';
+        ctx.stroke();
+
+        // Nose bridge
+        ctx.beginPath();
+        ctx.moveTo(-8, -22); ctx.lineTo(8, -22); ctx.lineTo(12, 6); ctx.lineTo(-12, 6); ctx.closePath();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Mouth grille (animates slightly when speaking)
+        const mouthPulse = speaking ? Math.abs(Math.sin(t * 22)) * 4 : 0;
+        roundRect(-24, 18 - mouthPulse * 0.4, 48, 18 + mouthPulse, 4);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        for (let gx = -16; gx <= 16; gx += 8) {
+          ctx.beginPath(); ctx.moveTo(gx, 18); ctx.lineTo(gx, 36 + mouthPulse * 0.5); ctx.stroke();
+        }
+
+        // Intense glowing eyes
+        const glow = speaking ? '#4ade80' : '#fef08a';
+        ctx.fillStyle = '#020617';
+        ctx.beginPath(); ctx.moveTo(-36, -34); ctx.lineTo(-10, -24); ctx.lineTo(-14, -14); ctx.lineTo(-34, -20); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(36, -34); ctx.lineTo(10, -24); ctx.lineTo(14, -14); ctx.lineTo(34, -20); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(-22, -24, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(22, -24, 5, 0, Math.PI * 2); ctx.fill();
+
+        if (isMom) {
+          // Iconic Indian red bindi on the metal mask!
+          ctx.fillStyle = '#dc2626';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -48, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tiny jhumka earrings peeking out
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(-50, 12, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(50, 12, 8, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Hilarious thin reading glasses perched over Dad's metal mask!
+          ctx.strokeStyle = '#1f2937';
+          ctx.lineWidth = 4;
+          roundRect(-40, -34, 32, 22, 6); ctx.stroke();
+          roundRect(8, -34, 32, 22, 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-8, -24); ctx.lineTo(8, -24); ctx.stroke();
+          // Lens sheen
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          ctx.fillRect(-35, -30, 8, 12);
+          ctx.fillRect(13, -30, 8, 12);
+        }
+
+        // Right arm + prop (Dad = steel chai cup, Mom = glowing belan rolling pin!)
+        ctx.save();
+        if (raiseArm) {
+          ctx.translate(isMom ? -88 : 88, 70);
+          ctx.rotate(isMom ? -0.95 + Math.sin(t * 7) * 0.08 : 0.85 - Math.sin(t * 7) * 0.08);
+        } else {
+          ctx.translate(isMom ? -84 : 84, 120);
+          ctx.rotate(isMom ? -0.25 : 0.25);
+        }
+        // Armored forearm
+        roundRect(-20, -14, 40, 82, 16);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Mom's gold bangles over armor!
+        if (isMom) {
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#713f12';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-21, 36, 42, 7); ctx.strokeRect(-21, 36, 42, 7);
+          ctx.fillRect(-21, 47, 42, 7); ctx.strokeRect(-21, 47, 42, 7);
+        }
+
+        if (isMom) {
+          // Royal Belan (rolling pin)
+          ctx.save();
+          ctx.translate(0, -10);
+          ctx.rotate(-0.4);
+          if (raiseArm) {
+            ctx.shadowColor = '#22c55e';
+            ctx.shadowBlur = 24;
+          }
+          roundRect(-14, -105, 28, 130, 12);
+          ctx.fillStyle = '#d97706';
+          ctx.fill();
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          roundRect(-7, -130, 14, 28, 5); ctx.fillStyle = '#92400e'; ctx.fill(); ctx.stroke();
+          roundRect(-7, 22, 14, 28, 5); ctx.fillStyle = '#92400e'; ctx.fill(); ctx.stroke();
+          ctx.restore();
+        } else {
+          // Steel Masala Chai cup with saucer & steam
+          ctx.save();
+          ctx.translate(0, -14);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(0, 14, 28, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-18, -22); ctx.lineTo(18, -22); ctx.lineTo(14, 14); ctx.lineTo(-14, 14); ctx.closePath();
+          ctx.fillStyle = '#cbd5e1'; ctx.fill(); ctx.stroke();
+          // Tea top
+          ctx.fillStyle = '#b45309';
+          ctx.beginPath(); ctx.ellipse(0, -21, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+          // Steam curls
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 3;
+          for (let s = -1; s <= 1; s++) {
+            const sy = (t * 26 + s * 10) % 26;
+            ctx.beginPath();
+            ctx.moveTo(s * 9, -28 - sy * 0.4);
+            ctx.quadraticCurveTo(s * 9 + 7, -38 - sy * 0.4, s * 9 - 2, -48 - sy * 0.4);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawSchoolBoy({ x, y, scale = 1, t = 0, mood = 'nervous', holdList = true, holdOldBooks = false }) {
+        ctx.save();
+        const tremble = mood === 'scared' ? Math.sin(t * 44) * 3 : 0;
+        ctx.translate(x + tremble, y + (mood === 'defeated' ? 8 : Math.sin(t * 3) * 2));
+        ctx.scale(scale, scale);
+
+        // Backpack straps & bag behind torso
+        roundRect(-84, 52, 168, 170, 28);
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Crisp white school uniform shirt
+        ctx.beginPath();
+        ctx.moveTo(-74, 65);
+        ctx.quadraticCurveTo(0, 44, 74, 65);
+        ctx.lineTo(86, 260);
+        ctx.lineTo(-86, 260);
+        ctx.closePath();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Backpack straps
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(-62, 58, 22, 118);
+        ctx.strokeRect(-62, 58, 22, 118);
+        ctx.fillRect(40, 58, 22, 118);
+        ctx.strokeRect(40, 58, 22, 118);
+
+        // Navy striped school tie
+        ctx.beginPath();
+        ctx.moveTo(-12, 74); ctx.lineTo(12, 74); ctx.lineTo(18, 175); ctx.lineTo(0, 200); ctx.lineTo(-18, 175); ctx.closePath();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-13, 110); ctx.lineTo(14, 126); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-15, 145); ctx.lineTo(16, 161); ctx.stroke();
+
+        // School ID lanyard
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(-26, 62); ctx.lineTo(28, 146); ctx.lineTo(26, 62); ctx.stroke();
+        roundRect(14, 142, 28, 38, 4);
+        ctx.fillStyle = '#fef9c3'; ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(19, 148, 18, 14);
+
+        // Head
+        ctx.fillStyle = '#d99a6c';
+        ctx.strokeStyle = '#3b1f0f';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 66, 76, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ears
+        ctx.beginPath(); ctx.ellipse(-66, -12, 12, 20, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(66, -12, 12, 20, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Neat Indian school boy side-parted hair
+        ctx.fillStyle = '#171717';
+        ctx.beginPath();
+        ctx.moveTo(-66, -24);
+        ctx.quadraticCurveTo(-72, -108, 0, -104);
+        ctx.quadraticCurveTo(72, -108, 66, -24);
+        ctx.quadraticCurveTo(38, -62, -12, -52);
+        ctx.quadraticCurveTo(-48, -64, -66, -24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Expressive eyes (big puppy eyes or deadpan defeated)
+        if (mood === 'defeated') {
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#171717';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(-24, -14, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(24, -14, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Half-closed tired eyelids
+          ctx.fillStyle = '#d99a6c';
+          ctx.fillRect(-40, -30, 32, 16);
+          ctx.fillRect(8, -30, 32, 16);
+          ctx.beginPath(); ctx.moveTo(-39, -14); ctx.lineTo(-9, -14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(9, -14); ctx.lineTo(39, -14); ctx.stroke();
+          ctx.fillStyle = '#171717';
+          ctx.beginPath(); ctx.arc(-24, -8, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(24, -8, 5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Huge hopeful / nervous eyes
+          const blink = Math.sin(t * 2.1) > 0.96 ? 0.2 : 1;
+          ctx.save();
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#171717';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.ellipse(-24, -18, 17, 20 * blink, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(24, -18, 17, 20 * blink, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (blink > 0.5) {
+            ctx.fillStyle = '#1e1b18';
+            ctx.beginPath(); ctx.arc(-22, -16, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(26, -16, 10, 0, Math.PI * 2); ctx.fill();
+            // Cute shiny sparkles
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(-26, -22, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(22, -22, 4, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Raised worried eyebrows
+        ctx.strokeStyle = '#171717';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-42, -40); ctx.lineTo(-10, mood === 'defeated' ? -40 : -49);
+        ctx.moveTo(42, -40); ctx.lineTo(10, mood === 'defeated' ? -40 : -49);
+        ctx.stroke();
+
+        // Mouth
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        if (mood === 'scared') {
+          ctx.ellipse(0, 26, 16, 10 + Math.sin(t * 18) * 3, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#7f1d1d'; ctx.fill();
+        } else if (mood === 'defeated') {
+          ctx.moveTo(-18, 30); ctx.lineTo(18, 30);
+        } else {
+          ctx.moveTo(-16, 26); ctx.quadraticCurveTo(0, 16, 16, 26);
+        }
+        ctx.stroke();
+
+        // Animated sweat drops
+        if (mood === 'nervous' || mood === 'scared') {
+          const sy = (t * 36) % 28;
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#0369a1';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(52, -52 + sy);
+          ctx.quadraticCurveTo(64, -34 + sy, 52, -28 + sy);
+          ctx.quadraticCurveTo(40, -34 + sy, 52, -52 + sy);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Held crumpled book list
+        if (holdList) {
+          ctx.save();
+          ctx.translate(0, 185);
+          ctx.rotate(-0.08 + Math.sin(t * 8) * (mood === 'scared' ? 0.04 : 0.01));
+          roundRect(-64, -56, 128, 138, 6);
+          ctx.fillStyle = '#fef9c3';
+          ctx.fill();
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('BOOK LIST', 0, -28);
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('• RD Sharma', -50, -4);
+          ctx.fillText('• HC Verma', -50, 18);
+          ctx.fillText('• 12 Copies', -50, 40);
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('₹2,500', 0, 69);
+          ctx.restore();
+        }
+
+        // Heavy stack of newspaper-wrapped 3rd-hand books + ₹200 note
+        if (holdOldBooks) {
+          ctx.save();
+          ctx.translate(0, 165);
+          const bookColors = ['#d6d3d1', '#e7e5e4', '#cbd5e1', '#e5e7eb'];
+          for (let i = 0; i < 4; i++) {
+            const by = 45 - i * 34;
+            const rot = (i % 2 === 0 ? -1 : 1) * 0.04;
+            ctx.save();
+            ctx.translate(0, by);
+            ctx.rotate(rot);
+            roundRect(-92, -16, 184, 34, 4);
+            ctx.fillStyle = bookColors[i];
+            ctx.fill();
+            ctx.strokeStyle = '#44403c';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+            // Fake newspaper lines
+            ctx.fillStyle = '#78716c';
+            ctx.fillRect(-74, -6, 148, 4);
+            ctx.fillRect(-74, 3, 98, 4);
+            ctx.restore();
+          }
+          // Brown sutli rope tied vertically
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(-26, -78); ctx.lineTo(-26, 68); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(26, -78); ctx.lineTo(26, 68); ctx.stroke();
+
+          // Single ₹200 note tucked on top!
+          ctx.save();
+          ctx.translate(42, -88);
+          ctx.rotate(0.18);
+          roundRect(-42, -22, 84, 44, 4);
+          ctx.fillStyle = '#fb923c';
+          ctx.fill();
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = '#431407';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('₹200', 0, 7);
+          ctx.restore();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawTopBadge(label, sub) {
+        ctx.save();
+        roundRect(24, 24, W - 48, 56, 16);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(label, 46, 59);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 18px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(sub, W - 46, 59);
+        ctx.restore();
+      }
+
+      function drawSubtitle(t) {
+        const list = SUBTITLES[lang];
+        const active = list.find((s) => t >= s.start && t <= s.end);
+        if (!active) return;
+
+        const pop = Math.min(1, (t - active.start) / 0.14);
+        const scale = 0.88 + 0.12 * pop;
+
+        ctx.save();
+        ctx.translate(W / 2, H - 155);
+        ctx.scale(scale, scale);
+
+        // Speaker pill
+        roundRect(-95, -96, 190, 36, 18);
+        ctx.fillStyle = active.color;
+        ctx.fill();
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = '#09090b';
+        ctx.font = 'bold 19px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(active.speaker, 0, -71);
+
+        // Wrapped subtitle box
+        ctx.font = '900 38px sans-serif';
+        const words = active.text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > W - 120) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+
+        const boxH = lines.length * 48 + 38;
+        roundRect(-(W - 72) / 2, -50, W - 72, boxH, 20);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+        ctx.fill();
+        ctx.strokeStyle = active.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        lines.forEach((ln, i) => {
+          const ly = -2 + i * 48;
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = '#000';
+          ctx.strokeText(ln, 0, ly);
+          ctx.fillStyle = ln.includes('DOOM') || ln.includes('₹2,500') || ln.includes('₹200') ? active.color : '#ffffff';
+          ctx.fillText(ln, 0, ly);
+        });
+        ctx.restore();
+      }
+
+      function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        const scene = SCENES.find((s) => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+
+        // Screen shake on dramatic reveals
+        let shakeX = 0, shakeY = 0;
+        if ((t >= 4.0 && t < 4.5) || (t >= 13.5 && t < 14.1) || (t >= 18.8 && t < 19.15)) {
+          shakeX = Math.sin(t * 95) * 11;
+          shakeY = Math.cos(t * 82) * 8;
+        }
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        if (scene.id === 0) {
+          // Scene 1: Boy asking nervously in living room
+          const z = 1 + (t / 4) * 0.08;
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.scale(z, z);
+          ctx.translate(-W / 2, -H / 2);
+          drawLivingRoomBg(t, 0);
+          drawSchoolBoy({ x: W / 2, y: 690, scale: 1.55, t, mood: 'nervous', holdList: true });
+          ctx.restore();
+
+          // Opening Hook Title Banner
+          ctx.save();
+          roundRect(60, 118, W - 120, 88, 18);
+          ctx.fillStyle = '#052e16';
+          ctx.fill();
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('POV: Asking Indian Doctor Doom', W / 2, 155);
+          ctx.fillStyle = '#4ade80';
+          ctx.font = '900 28px sans-serif';
+          ctx.fillText('Parents For School Books', W / 2, 190);
+          ctx.restore();
+
+        } else if (scene.id === 1) {
+          // Scene 2: Reveal Indian Doctor Doom Mom & Dad!
+          const p = (t - 4) / 5;
+          const z = 1.12 - p * 0.08;
+          ctx.save();
+          ctx.translate(W / 2, H * 0.45);
+          ctx.scale(z, z);
+          ctx.translate(-W / 2, -H * 0.45);
+          drawLivingRoomBg(t, 0.72);
+          drawSofa(0.7);
+          drawDoomParent({ x: 215, y: 585, scale: 1.18, isMom: true, t, raiseArm: false, speaking: false });
+          drawDoomParent({ x: 505, y: 585, scale: 1.22, isMom: false, t, raiseArm: false, speaking: true });
+          // Occasional lightning bolts
+          if (Math.sin(t * 14) > 0.2) {
+            drawLightningBolt(105, 110, 210, 480, t * 5);
+            drawLightningBolt(620, 100, 505, 480, t * 7 + 1);
+          }
+          ctx.restore();
+
+          // Flash white-green on smash cut
+          if (t < 4.25) {
+            ctx.fillStyle = `rgba(187, 247, 208, ${1 - (t - 4) / 0.25})`;
+            ctx.fillRect(-30, -30, W + 60, H + 60);
+          }
+
+        } else if (scene.id === 2) {
+          // Scene 3: Dramatic trembled close-up of the boy + ₹2,500 list
+          const p = (t - 9) / 4.5;
+          const z = 1 + p * 0.14;
+          ctx.save();
+          ctx.translate(W / 2, H * 0.5);
+          ctx.scale(z, z);
+          ctx.translate(-W / 2, -H * 0.5);
+          drawLivingRoomBg(t, 0.25 + p * 0.25);
+          // Comic speedlines radiating around boy
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.lineWidth = 4;
+          for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * Math.PI * 2 + Math.sin(t * 20) * 0.03;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 + Math.cos(a) * 230, 560 + Math.sin(a) * 230);
+            ctx.lineTo(W / 2 + Math.cos(a) * 560, 560 + Math.sin(a) * 560);
+            ctx.stroke();
+          }
+          drawSchoolBoy({ x: W / 2, y: 630, scale: 1.95, t, mood: 'scared', holdList: true });
+          ctx.restore();
+
+          // Pulsing ₹2,500 price sticker
+          const pulse = 1 + Math.sin(t * 14) * 0.08;
+          ctx.save();
+          ctx.translate(565, 315);
+          ctx.scale(pulse, pulse);
+          ctx.rotate(0.14);
+          roundRect(-95, -45, 190, 90, 18);
+          ctx.fillStyle = '#dc2626';
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 40px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('₹2,500!', 0, 14);
+          ctx.restore();
+
+        } else if (scene.id === 3) {
+          // Scene 4: Doom's Decree! Maximum emerald lightning power-up
+          const z = 1.05 + Math.sin((t - 13.5) * 1.4) * 0.06;
+          ctx.save();
+          ctx.translate(W / 2, H * 0.5);
+          ctx.scale(z, z);
+          ctx.translate(-W / 2, -H * 0.5);
+          drawLivingRoomBg(t, 1.0);
+          drawLightningBolt(80, 0, 220, 620, t * 9);
+          drawLightningBolt(640, 0, 510, 620, t * 11 + 3);
+          drawLightningBolt(W / 2, 0, W / 2 + 40, 520, t * 13 + 7);
+          drawSofa(1.0);
+          drawDoomParent({ x: 215, y: 545, scale: 1.28, isMom: true, t, raiseArm: true, speaking: t >= 16.0 });
+          drawDoomParent({ x: 505, y: 545, scale: 1.32, isMom: false, t, raiseArm: true, speaking: t < 16.0 });
+          ctx.restore();
+
+          // Flash on entry
+          if (t < 13.72) {
+            ctx.fillStyle = `rgba(74, 222, 128, ${1 - (t - 13.5) / 0.22})`;
+            ctx.fillRect(-30, -30, W + 60, H + 60);
+          }
+
+        } else {
+          // Scene 5: Punchline — Defeated boy with rope-tied newspaper books + ₹200
+          const z = 1.04 - ((t - 18) / 4) * 0.06;
+          ctx.save();
+          ctx.translate(W / 2, H * 0.5);
+          ctx.scale(z, z);
+          ctx.translate(-W / 2, -H * 0.5);
+          drawLivingRoomBg(t, 0.12);
+          drawSchoolBoy({ x: W / 2, y: 690, scale: 1.52, t, mood: 'defeated', holdList: false, holdOldBooks: true });
+          ctx.restore();
+
+          // Slamming APPROVED BY DOOM PARENTS stamp
+          if (t >= 18.7) {
+            const sp = Math.min(1, (t - 18.7) / 0.18);
+            const ss = 2.2 - 1.2 * sp;
+            ctx.save();
+            ctx.translate(W / 2, 290);
+            ctx.rotate(-0.14);
+            ctx.scale(ss, ss);
+            roundRect(-235, -62, 470, 124, 16);
+            ctx.fillStyle = 'rgba(5, 46, 22, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 7;
+            ctx.stroke();
+            ctx.fillStyle = '#4ade80';
+            ctx.font = '900 32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('DOOM APPROVED', 0, -6);
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('ZERO MRP PAID · SAVED ₹2,300', 0, 34);
+            ctx.restore();
+          }
+        }
+
+        drawHalftoneOverlay(0.055);
+        ctx.restore();
+
+        // Top progress bar
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.fillRect(24, 12, W - 48, 5);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(24, 12, ((W - 48) * t) / DURATION, 5);
+
+        drawTopBadge('INDIAN DOOM REEL', `${t.toFixed(1)}s`);
+        drawSubtitle(t);
+
+        // Update UI controls
+        document.getElementById('scrubber').value = t.toFixed(2);
+        document.getElementById('timeLabel').textContent = `${t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+        document.getElementById('sceneBadge').textContent = scene.label;
+        document.querySelectorAll('.scene-pill').forEach((btn, i) => {
+          const active = i === scene.id;
+          btn.style.background = active ? 'var(--primary)' : 'transparent';
+          btn.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        });
+
+        // Fire SFX once per scene transition while playing
+        if (isPlaying && scene.id !== lastTriggeredScene) {
+          lastTriggeredScene = scene.id;
+          playSceneSfx(scene.id);
+        }
+      }
+
+      function tick(ts) {
+        if (lastFrameTs === null) lastFrameTs = ts;
+        const dt = Math.min(0.08, (ts - lastFrameTs) / 1000);
+        lastFrameTs = ts;
+
+        if (isPlaying) {
+          currentTime += dt;
+          if (currentTime >= DURATION) {
+            if (isRecording) {
+              currentTime = DURATION;
+              isPlaying = false;
+            } else {
+              currentTime = 0;
+              lastTriggeredScene = -1;
+            }
+          }
+        }
+        renderFrame(currentTime);
+        requestAnimationFrame(tick);
+      }
+
+      // Wire Controls
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const syncPlayBtn = () => { playPauseBtn.textContent = isPlaying ? 'Pause' : 'Play'; };
+
+      function togglePlay() {
+        ensureAudio();
+        isPlaying = !isPlaying;
+        if (isPlaying && currentTime >= DURATION) {
+          currentTime = 0;
+          lastTriggeredScene = -1;
+        }
+        syncPlayBtn();
+      }
+      playPauseBtn.addEventListener('click', togglePlay);
+      document.getElementById('canvasOverlayBtn').addEventListener('click', togglePlay);
+
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        ensureAudio();
+        currentTime = 0;
+        lastTriggeredScene = -1;
+        isPlaying = true;
+        syncPlayBtn();
+      });
+
+      document.getElementById('scrubber').addEventListener('input', (e) => {
+        currentTime = Number(e.target.value);
+        lastTriggeredScene = -1;
+        renderFrame(currentTime);
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          currentTime = Number(btn.dataset.jump);
+          lastTriggeredScene = -1;
+          isPlaying = true;
+          syncPlayBtn();
+          renderFrame(currentTime);
+        });
+      });
+
+      // Language toggle
+      const langHinglish = document.getElementById('langHinglish');
+      const langEnglish = document.getElementById('langEnglish');
+      function updateLangButtons() {
+        const isH = lang === 'hinglish';
+        langHinglish.style.background = isH ? 'var(--primary)' : 'transparent';
+        langHinglish.style.color = isH ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+        langEnglish.style.background = !isH ? 'var(--primary)' : 'transparent';
+        langEnglish.style.color = !isH ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+      }
+      langHinglish.addEventListener('click', () => { lang = 'hinglish'; updateLangButtons(); });
+      langEnglish.addEventListener('click', () => { lang = 'english'; updateLangButtons(); });
+      updateLangButtons();
+
+      // Sound toggle
+      const soundToggle = document.getElementById('soundToggle');
+      soundToggle.addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        soundToggle.textContent = sfxEnabled ? 'SFX: On' : 'SFX: Off';
+        if (sfxEnabled) ensureAudio();
+      });
+
+      // Right-hand Tabs
+      const tabs = [
+        { btn: document.getElementById('tabScript'), panel: document.getElementById('panelScript') },
+        { btn: document.getElementById('tabPrompts'), panel: document.getElementById('panelPrompts') },
+        { btn: document.getElementById('tabAudio'), panel: document.getElementById('panelAudio') },
+      ];
+      function selectTab(idx) {
+        tabs.forEach((t, i) => {
+          t.panel.classList.toggle('hidden', i !== idx);
+          t.btn.style.background = i === idx ? 'var(--primary)' : 'transparent';
+          t.btn.style.color = i === idx ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+        });
+      }
+      tabs.forEach((t, i) => t.btn.addEventListener('click', () => selectTab(i)));
+      selectTab(0);
+
+      // WebM Export
+      const exportBtn = document.getElementById('exportBtn');
+      const exportStatus = document.getElementById('exportStatus');
+      exportBtn.addEventListener('click', () => {
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+          exportStatus.textContent = 'WebM recording is not supported in this browser.';
+          exportStatus.classList.remove('hidden');
+          return;
+        }
+        if (isRecording) return;
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+        const rec = new MediaRecorder(stream, { mimeType: mime });
+        const chunks = [];
+        rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          isRecording = false;
+          exportBtn.disabled = false;
+          exportBtn.textContent = 'Export WebM';
+          const blob = new Blob(chunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'indian-doctor-doom-reel.webm';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          exportStatus.textContent = 'Export complete — downloaded indian-doctor-doom-reel.webm.';
+          syncPlayBtn();
+        };
+
+        isRecording = true;
+        exportBtn.disabled = true;
+        exportBtn.textContent = 'Recording 22s...';
+        exportStatus.textContent = 'Recording full 22s reel in real time...';
+        exportStatus.classList.remove('hidden');
+
+        currentTime = 0;
+        lastTriggeredScene = -1;
+        isPlaying = true;
+        syncPlayBtn();
+        rec.start();
+
+        const stopCheck = setInterval(() => {
+          if (currentTime >= DURATION || !isRecording) {
+            clearInterval(stopCheck);
+            if (rec.state !== 'inactive') rec.stop();
+          }
+        }, 120);
+      });
+
+      syncPlayBtn();
+      renderFrame(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
